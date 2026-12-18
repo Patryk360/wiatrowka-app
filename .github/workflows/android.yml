@@ -8,6 +8,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,8 +33,10 @@ jobs:
         env:
           DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
-          echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/debug.keystore"
-          echo "DEBUG_KEYSTORE_PATH=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/debug.keystore"
+            echo "DEBUG_KEYSTORE_PATH=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
+          fi
 
       - name: Build debug APK and run unit tests
         run: gradle :app:testDebugUnitTest :app:assembleDebug --stacktrace
@@ -42,3 +47,17 @@ jobs:
           name: wiatrowka-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Publish release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          cp app/build/outputs/apk/debug/app-debug.apk "wiatrowka-$VERSION.apk"
+          gh release create "v$VERSION" "wiatrowka-$VERSION.apk" --title "Wiatrówka $VERSION" --notes "Wersja $VERSION aplikacji Wiatrówka."
+          gh release list --limit 100 --json tagName --jq '.[].tagName' | while read -r TAG; do
+            if [ "$TAG" != "v$VERSION" ]; then
+              gh release delete "$TAG" --yes --cleanup-tag
+            fi
+          done
