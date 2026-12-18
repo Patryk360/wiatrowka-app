@@ -125,11 +125,11 @@ fun MapScreen(store: Store) {
             ),
         ) {
             Text(
-                text = "Mapa ocenia ryzyko na podstawie OpenStreetMap i nie jest pozwoleniem " +
-                    "na strzelanie. Brak czerwonej strefy nie oznacza, że wolno strzelać. " +
-                    "Zawsze sprawdź zgodę właściciela terenu, lokalne zakazy i bezpieczne tło.",
-                modifier = Modifier.padding(12.dp),
-                style = MaterialTheme.typography.bodyMedium,
+                text = "Mapa ocenia ryzyko z OpenStreetMap i nie jest pozwoleniem na strzelanie. " +
+                    "Brak czerwonej strefy nie oznacza, że wolno strzelać. Zawsze sprawdź zgodę " +
+                    "właściciela terenu, lokalne zakazy i bezpieczne tło.",
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold,
             )
         }
@@ -228,7 +228,11 @@ fun MapScreen(store: Store) {
                     Text("Wyczyść")
                 }
             }
-            Text(riskStatus, style = MaterialTheme.typography.bodySmall)
+            Text(
+                riskStatus,
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 3,
+            )
             Legend()
             Text(
                 "Długie przytrzymanie mapy dodaje nowe miejsce. Kliknij pinezkę, " +
@@ -258,7 +262,7 @@ fun MapScreen(store: Store) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(190.dp)
+                .height(130.dp)
                 .padding(horizontal = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
