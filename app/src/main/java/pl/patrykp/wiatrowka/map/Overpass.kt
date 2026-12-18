@@ -39,27 +39,46 @@ object Overpass {
             out geom 900;
         """.trimIndent()
         val body = "data=" + URLEncoder.encode(query, "UTF-8")
-        val connection = URL("https://overpass-api.de/api/interpreter")
-            .openConnection() as HttpURLConnection
+        val endpoints = listOf(
+            "https://overpass-api.de/api/interpreter",
+            "https://overpass.kumi.systems/api/interpreter",
+            "https://overpass.private.coffee/api/interpreter",
+        )
+        var lastFailure: Exception? = null
+        for (endpoint in endpoints) {
+            try {
+                return@withContext parse(request(endpoint, body))
+            } catch (error: Exception) {
+                lastFailure = error
+            }
+        }
+        throw IllegalStateException(
+            "Serwery OpenStreetMap są teraz przeciążone. Spróbuj ponownie za chwilę.",
+            lastFailure,
+        )
+    }
+
+    private fun request(endpoint: String, body: String): String {
+        val connection = URL(endpoint).openConnection() as HttpURLConnection
         connection.requestMethod = "POST"
         connection.connectTimeout = 15000
         connection.readTimeout = 35000
         connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
-        connection.setRequestProperty("User-Agent", "Wiatrowka/0.2.0 (aplikacja Patryka)")
+        connection.setRequestProperty("User-Agent", "Wiatrowka/0.2.1 (aplikacja Patryka)")
         connection.doOutput = true
         connection.outputStream.use { stream ->
             stream.write(body.toByteArray(Charsets.UTF_8))
         }
         val responseCode = connection.responseCode
-        val text = if (responseCode in 200..299) {
-            connection.inputStream.bufferedReader().use { reader -> reader.readText() }
-        } else {
-            val errorText = connection.errorStream?.bufferedReader()?.use { reader ->
-                reader.readText()
-            } ?: ""
-            throw IllegalStateException("Overpass HTTP $responseCode $errorText")
+        if (responseCode !in 200..299) {
+            connection.errorStream?.close()
+            throw IllegalStateException("Overpass HTTP $responseCode")
         }
-        parse(text)
+        val text = connection.inputStream.bufferedReader().use { reader -> reader.readText() }
+        if (!text.trimStart().startsWith("{")) {
+            throw IllegalStateException("Overpass returned a non-JSON response")
+        }
+        return text
     }
 
     private fun parse(text: String): List<RiskFeature> {
