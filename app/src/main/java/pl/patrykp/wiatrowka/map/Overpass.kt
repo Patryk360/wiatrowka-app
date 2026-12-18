@@ -52,10 +52,14 @@ object Overpass {
                 lastFailure = error
             }
         }
-        throw IllegalStateException(
-            "Serwery OpenStreetMap są teraz przeciążone. Spróbuj ponownie za chwilę.",
-            lastFailure,
-        )
+        try {
+            return@withContext OsmApi.fetchRiskFeatures(south, west, north, east)
+        } catch (error: Exception) {
+            throw IllegalStateException(
+                "Serwery OpenStreetMap są teraz przeciążone. Spróbuj ponownie za chwilę.",
+                lastFailure ?: error,
+            )
+        }
     }
 
     private fun request(endpoint: String, body: String): String {
@@ -148,7 +152,13 @@ object Overpass {
     }
 
     private fun classify(tags: JsonObject): Pair<RiskLevel, String>? {
-        fun tag(key: String): String? = tags[key]?.jsonPrimitive?.content
+        return classifyTags(
+            tags.mapValues { entry -> entry.value.jsonPrimitive.content },
+        )
+    }
+
+    fun classifyTags(tags: Map<String, String>): Pair<RiskLevel, String>? {
+        fun tag(key: String): String? = tags[key]
         val amenity = tag("amenity")
         val leisure = tag("leisure")
         val landuse = tag("landuse")
