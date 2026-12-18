@@ -27,6 +27,7 @@ import pl.patrykp.wiatrowka.data.Store
 import pl.patrykp.wiatrowka.journal.JournalScreen
 import pl.patrykp.wiatrowka.map.MapScreen
 import pl.patrykp.wiatrowka.target.TargetScreen
+import pl.patrykp.wiatrowka.ui.UpdateBanner
 import pl.patrykp.wiatrowka.ui.WiatrowkaTheme
 
 class MainActivity : ComponentActivity() {
@@ -58,6 +59,9 @@ private fun AppContent(store: Store) {
     )
     var selectedTab by remember { mutableIntStateOf(0) }
     Scaffold(
+        topBar = {
+            UpdateBanner()
+        },
         bottomBar = {
             NavigationBar {
                 tabs.forEachIndexed { index, tab ->
