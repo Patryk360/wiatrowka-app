@@ -1,8 +1,12 @@
 # Wiatrówka
 
-Prywatna aplikacja Android Patryka do strzelectwa wiatrówkowego: mapa miejsc i stref ryzyka, tarcza elektroniczna na ESP32 przez BLE oraz dziennik sesji. Interfejs po polsku, dane tylko lokalnie na telefonie, bez konta i bez chmury.
+Aplikacja Android Patryka do strzelectwa wiatrówkowego: mapa miejsc i stref ryzyka, tarcza elektroniczna na ESP32 przez BLE oraz dziennik sesji. Interfejs po polsku, dane tylko lokalnie na telefonie, bez konta i bez chmury.
 
-Wersja 0.1.0.
+Wersja 0.2.0.
+
+## Aktualizacje
+
+Aplikacja sprawdza najnowszy GitHub Release tego repozytorium. Gdy dostępna jest nowsza wersja, pokazuje baner i po dotknięciu przycisku pobiera APK z release'a oraz otwiera instalator. Każda wersja jest publikowana jako release z plikiem APK, a poprzedni release jest usuwany.
 
 ## Funkcje
 
