@@ -4,7 +4,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Place
@@ -60,7 +63,9 @@ private fun AppContent(store: Store) {
     var selectedTab by remember { mutableIntStateOf(0) }
     Scaffold(
         topBar = {
-            UpdateBanner()
+            Column(modifier = Modifier.statusBarsPadding()) {
+                UpdateBanner()
+            }
         },
         bottomBar = {
             NavigationBar {
@@ -77,7 +82,11 @@ private fun AppContent(store: Store) {
             }
         },
     ) { padding ->
-        Box(modifier = Modifier.padding(padding)) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+        ) {
             when (selectedTab) {
                 0 -> MapScreen(store)
                 1 -> TargetScreen(store)
