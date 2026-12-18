@@ -13,11 +13,27 @@ android {
         applicationId = "pl.patrykp.wiatrowka"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            val debugKeystorePath = System.getenv("DEBUG_KEYSTORE_PATH")
+            if (!debugKeystorePath.isNullOrBlank()) {
+                storeFile = file(debugKeystorePath)
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+                storeType = "PKCS12"
+            }
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(

@@ -2,7 +2,7 @@
 
 Prywatna aplikacja Android Patryka do strzelectwa wiatrówkowego: mapa miejsc i stref ryzyka, tarcza elektroniczna na ESP32 przez BLE oraz dziennik sesji. Interfejs po polsku, dane tylko lokalnie na telefonie, bez konta i bez chmury.
 
-Wersja 0.1.0.
+Wersja 0.1.1.
 
 ## Funkcje
 
