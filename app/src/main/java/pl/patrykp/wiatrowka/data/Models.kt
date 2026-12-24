@@ -39,12 +39,59 @@ data class ShootingSession(
     val hits: Int = 0,
     val misses: Int = 0,
     val durationSeconds: Long = 0L,
+    val rifleId: String? = null,
+    val pelletId: String? = null,
+    val meanSpreadMm: Double? = null,
+    val maxSpreadMm: Double? = null,
+    val targetScore: Int? = null,
+    val weatherSnapshot: WeatherSnapshot? = null,
+)
+
+@Serializable
+data class WeatherSnapshot(
+    val temperatureCelsius: Double = 0.0,
+    val windSpeedKmh: Double = 0.0,
+    val windGustsKmh: Double = 0.0,
+    val windDirectionDegrees: Int = 0,
+    val pressureHpa: Double = 0.0,
+    val fetchedAtMillis: Long = 0L,
+)
+
+@Serializable
+data class ZeroEntry(
+    val distanceMeters: Int,
+    val elevationClicks: Int = 0,
+    val windageClicks: Int = 0,
+)
+
+@Serializable
+data class Rifle(
+    val id: String,
+    val name: String,
+    val caliberMm: Double = 4.5,
+    val type: String = "",
+    val muzzleVelocity: Double = 0.0,
+    val scopeName: String = "",
+    val zeroEntries: List<ZeroEntry> = emptyList(),
+)
+
+@Serializable
+data class Pellet(
+    val id: String,
+    val name: String,
+    val caliberMm: Double = 4.5,
+    val massGrams: Double = 0.0,
+    val ballisticCoefficient: Double = 0.0,
+    val stockCount: Int = 0,
+    val pricePln: Double = 0.0,
 )
 
 @Serializable
 data class AppData(
     val places: List<ShootingPlace> = emptyList(),
     val sessions: List<ShootingSession> = emptyList(),
+    val rifles: List<Rifle> = emptyList(),
+    val pellets: List<Pellet> = emptyList(),
 )
 
 enum class RiskLevel {

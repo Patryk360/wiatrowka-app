@@ -135,6 +135,22 @@ fun JournalScreen(store: Store) {
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
+                        if (session.meanSpreadMm != null || session.maxSpreadMm != null ||
+                            session.targetScore != null
+                        ) {
+                            Text(
+                                listOfNotNull(
+                                    session.meanSpreadMm?.let { value ->
+                                        "Średni rozrzut %.1f mm".format(value)
+                                    },
+                                    session.maxSpreadMm?.let { value ->
+                                        "maks. %.1f mm".format(value)
+                                    },
+                                    session.targetScore?.let { value -> "punkty $value" },
+                                ).joinToString(" • "),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
                         if (session.notes.isNotBlank()) {
                             Text(session.notes, style = MaterialTheme.typography.bodySmall)
                         }
@@ -172,6 +188,8 @@ fun JournalScreen(store: Store) {
                 dateMillis = System.currentTimeMillis(),
             ),
             places = data.places,
+            rifleNames = data.rifles.map { rifle -> rifle.name },
+            pelletNames = data.pellets.map { pellet -> pellet.name },
             title = "Nowa sesja",
             onDismiss = { addingSession = false },
             onSave = { session ->
@@ -189,6 +207,8 @@ fun JournalScreen(store: Store) {
         SessionDialog(
             initial = sessionToEdit,
             places = data.places,
+            rifleNames = data.rifles.map { rifle -> rifle.name },
+            pelletNames = data.pellets.map { pellet -> pellet.name },
             title = "Edytuj sesję",
             onDismiss = { editingSession = null },
             onSave = { session ->
@@ -211,6 +231,8 @@ fun JournalScreen(store: Store) {
 private fun SessionDialog(
     initial: ShootingSession,
     places: List<ShootingPlace>,
+    rifleNames: List<String>,
+    pelletNames: List<String>,
     title: String,
     onDismiss: () -> Unit,
     onSave: (ShootingSession) -> Unit,
@@ -270,6 +292,17 @@ private fun SessionDialog(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
+                if (rifleNames.isNotEmpty()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        rifleNames.forEach { name ->
+                            FilterChip(
+                                selected = rifle == name,
+                                onClick = { rifle = name },
+                                label = { Text(name) },
+                            )
+                        }
+                    }
+                }
                 OutlinedTextField(
                     value = pellet,
                     onValueChange = { value -> pellet = value },
@@ -277,6 +310,17 @@ private fun SessionDialog(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
+                if (pelletNames.isNotEmpty()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        pelletNames.forEach { name ->
+                            FilterChip(
+                                selected = pellet == name,
+                                onClick = { pellet = name },
+                                label = { Text(name) },
+                            )
+                        }
+                    }
+                }
                 OutlinedTextField(
                     value = weather,
                     onValueChange = { value -> weather = value },
