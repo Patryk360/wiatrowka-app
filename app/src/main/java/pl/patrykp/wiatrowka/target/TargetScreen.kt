@@ -157,6 +157,12 @@ fun TargetScreen(store: Store) {
                     OutlinedButton(onClick = { bleTarget.disconnect() }) {
                         Text("Rozłącz")
                     }
+                    OutlinedButton(
+                        enabled = bleState == BleState.CONNECTED,
+                        onClick = { bleTarget.sendTestHit() },
+                    ) {
+                        Text("Test (1)")
+                    }
                 }
             }
         }

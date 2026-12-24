@@ -38,3 +38,11 @@ Domyślny pin w `main.py` to GPIO4. Na ESP32-C3-Zero GPIO4 jest wejściem ADC1. 
 - Usługa: `7f3a0001-6d2e-4b1a-9c0d-1a2b3c4d5e6f`
 - Charakterystyka trafień: `7f3a0002-6d2e-4b1a-9c0d-1a2b3c4d5e6f`
 - Format powiadomienia: `HIT;numer;szczyt;czas_ms`, np. `HIT;12;1840;53210`
+
+## Test połączenia
+
+Trzy sposoby wywołania testowego trafienia bez strzelania (szczyt 0):
+
+1. W aplikacji: zakładka „Tarcza” albo sesja na żywo, po połączeniu przycisk „Test (1)”.
+2. Z dowolnego klienta BLE (np. nRF Connect): zapisz `1` do charakterystyki trafień.
+3. W Thonny: przy uruchomionym `main.py` wpisz `1` w konsoli (Shell) i naciśnij Enter.

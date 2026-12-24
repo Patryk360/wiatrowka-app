@@ -343,6 +343,10 @@ fun LiveSessionScreen(store: Store) {
                         },
                     ) { Text("Połącz tarczę") }
                     OutlinedButton(onClick = { bleTarget.disconnect() }) { Text("Rozłącz") }
+                    OutlinedButton(
+                        enabled = bleState == BleState.CONNECTED,
+                        onClick = { bleTarget.sendTestHit() },
+                    ) { Text("Test (1)") }
                 }
                 Text(
                     "Trafienia z tarczy doliczają się same.",

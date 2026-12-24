@@ -46,6 +46,7 @@ class BleTarget(context: Context) {
         appContext.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
     private val adapter: BluetoothAdapter? = bluetoothManager?.adapter
     private var gatt: BluetoothGatt? = null
+    private var hitCharacteristic: BluetoothGattCharacteristic? = null
     private var scanning = false
     private val stateFlow = MutableStateFlow(BleState.IDLE)
     private val messageFlow = MutableStateFlow("Tarcza nie jest połączona.")
@@ -103,6 +104,7 @@ class BleTarget(context: Context) {
                 messageFlow.value = "Nie znaleziono charakterystyki trafień w tarczy."
                 return
             }
+            hitCharacteristic = characteristic
             bluetoothGatt.setCharacteristicNotification(characteristic, true)
             val descriptor = characteristic.getDescriptor(CLIENT_CONFIG_UUID)
             if (descriptor != null) {
@@ -181,11 +183,36 @@ class BleTarget(context: Context) {
     }
 
     @SuppressLint("MissingPermission")
+    fun sendTestHit() {
+        val currentGatt = gatt
+        val characteristic = hitCharacteristic
+        if (currentGatt == null || characteristic == null) {
+            messageFlow.value = "Tarcza nie jest połączona."
+            return
+        }
+        val payload = byteArrayOf('1'.code.toByte())
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            currentGatt.writeCharacteristic(
+                characteristic,
+                payload,
+                BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT,
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            characteristic.value = payload
+            @Suppress("DEPRECATION")
+            currentGatt.writeCharacteristic(characteristic)
+        }
+        messageFlow.value = "Wysłano komendę testową 1."
+    }
+
+    @SuppressLint("MissingPermission")
     fun disconnect() {
         stopScan()
         gatt?.disconnect()
         gatt?.close()
         gatt = null
+        hitCharacteristic = null
         if (stateFlow.value != BleState.ERROR) {
             stateFlow.value = BleState.IDLE
             messageFlow.value = "Tarcza nie jest połączona."
