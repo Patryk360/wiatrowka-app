@@ -9,8 +9,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,10 +30,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import pl.patrykp.wiatrowka.ballistics.BallisticsScreen
 import pl.patrykp.wiatrowka.data.Store
+import pl.patrykp.wiatrowka.equipment.EquipmentScreen
 import pl.patrykp.wiatrowka.journal.JournalScreen
 import pl.patrykp.wiatrowka.map.MapScreen
+import pl.patrykp.wiatrowka.stats.StatsScreen
 import pl.patrykp.wiatrowka.target.TargetScreen
+import pl.patrykp.wiatrowka.training.TrainingScreen
 import pl.patrykp.wiatrowka.ui.UpdateBanner
 import pl.patrykp.wiatrowka.ui.WiatrowkaTheme
 
@@ -57,8 +65,12 @@ private data class Tab(
 private fun AppContent(store: Store) {
     val tabs = listOf(
         Tab("Mapa", Icons.Filled.Place),
+        Tab("Trening", Icons.Filled.PlayArrow),
         Tab("Tarcza", Icons.Filled.Star),
         Tab("Dziennik", Icons.Filled.List),
+        Tab("Postępy", Icons.Filled.DateRange),
+        Tab("Balistyka", Icons.Filled.LocationOn),
+        Tab("Sprzęt", Icons.Filled.Build),
     )
     var selectedTab by remember { mutableIntStateOf(0) }
     Scaffold(
@@ -89,8 +101,12 @@ private fun AppContent(store: Store) {
         ) {
             when (selectedTab) {
                 0 -> MapScreen(store)
-                1 -> TargetScreen(store)
-                else -> JournalScreen(store)
+                1 -> TrainingScreen(store)
+                2 -> TargetScreen(store)
+                3 -> JournalScreen(store)
+                4 -> StatsScreen(store)
+                5 -> BallisticsScreen(store)
+                else -> EquipmentScreen(store)
             }
         }
     }
