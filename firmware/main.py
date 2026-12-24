@@ -1,5 +1,7 @@
 import bluetooth
+import select
 import struct
+import sys
 import time
 from machine import ADC, Pin
 
@@ -11,6 +13,7 @@ LOCKOUT_MS = 250
 MIN_THRESHOLD = 450
 CALIBRATION_SAMPLES = 2000
 FLAG_READ = 0x0002
+FLAG_WRITE = 0x0008
 FLAG_NOTIFY = 0x0010
 
 
@@ -24,12 +27,13 @@ class TargetBle:
             (
                 (
                     HIT_UUID,
-                    FLAG_READ | FLAG_NOTIFY,
+                    FLAG_READ | FLAG_WRITE | FLAG_NOTIFY,
                 ),
             ),
         )
         ((self.hit_handle,),) = self.ble.gatts_register_services((service,))
         self.connections = set()
+        self.test_requested = False
         self.advertise()
 
     def advertise(self):
@@ -49,6 +53,12 @@ class TargetBle:
             connection_handle, _, _ = data
             self.connections.discard(connection_handle)
             self.advertise()
+        elif event == 3:
+            _, value_handle = data
+            if value_handle == self.hit_handle:
+                value = self.ble.gatts_read(self.hit_handle).strip()
+                if value in (b"1", b"TEST", b"test"):
+                    self.test_requested = True
 
     def send_hit(self, sequence, peak, elapsed_ms):
         message = "HIT;{};{};{}".format(sequence, peak, elapsed_ms).encode()
@@ -82,10 +92,23 @@ def main():
     threshold = calibrate_threshold(adc)
     print("threshold", threshold)
     ble = TargetBle()
+    stdin_poll = select.poll()
+    stdin_poll.register(sys.stdin, select.POLLIN)
     sequence = 0
     started_at = time.ticks_ms()
     lockout_until = 0
     while True:
+        test_hit = ble.test_requested
+        ble.test_requested = False
+        if stdin_poll.poll(0):
+            if sys.stdin.read(1) == "1":
+                test_hit = True
+        if test_hit:
+            sequence += 1
+            elapsed_ms = time.ticks_diff(time.ticks_ms(), started_at)
+            print("TEST HIT", sequence, elapsed_ms)
+            ble.send_hit(sequence, 0, elapsed_ms)
+            lockout_until = time.ticks_add(time.ticks_ms(), LOCKOUT_MS)
         value = adc.read()
         now = time.ticks_ms()
         if value >= threshold and time.ticks_diff(now, lockout_until) >= 0:

@@ -25,6 +25,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -73,6 +74,11 @@ fun LiveSessionScreen(store: Store) {
     var running by remember { mutableStateOf(false) }
     var startedAtMillis by remember { mutableLongStateOf(0L) }
     var elapsedMillis by remember { mutableLongStateOf(0L) }
+    var timedMode by remember { mutableStateOf(false) }
+    var shotLimitSeconds by remember { mutableIntStateOf(20) }
+    var shotEndsAtMillis by remember { mutableLongStateOf(0L) }
+    var shotRemainingMillis by remember { mutableLongStateOf(0L) }
+    var shotPausedRemainingMillis by remember { mutableLongStateOf(0L) }
     var weatherSnapshot by remember { mutableStateOf<WeatherSnapshot?>(null) }
     var weatherMessage by remember { mutableStateOf("") }
     var weatherLoading by remember { mutableStateOf(false) }
@@ -103,6 +109,55 @@ fun LiveSessionScreen(store: Store) {
                 startedAtMillis = System.currentTimeMillis() - elapsedMillis
             }
             hits += 1
+            if (timedMode) {
+                shotEndsAtMillis = System.currentTimeMillis() + shotLimitSeconds * 1000L
+                shotPausedRemainingMillis = 0L
+            }
+        }
+    }
+    LaunchedEffect(running, timedMode, shotLimitSeconds) {
+        if (!running) {
+            if (shotEndsAtMillis > 0L) {
+                shotPausedRemainingMillis =
+                    (shotEndsAtMillis - System.currentTimeMillis()).coerceAtLeast(0L)
+                shotEndsAtMillis = 0L
+            }
+            shotRemainingMillis = if (timedMode) {
+                if (shotPausedRemainingMillis > 0L) {
+                    shotPausedRemainingMillis
+                } else {
+                    shotLimitSeconds * 1000L
+                }
+            } else {
+                0L
+            }
+            return@LaunchedEffect
+        }
+        if (!timedMode) {
+            shotEndsAtMillis = 0L
+            shotRemainingMillis = 0L
+            shotPausedRemainingMillis = 0L
+            return@LaunchedEffect
+        }
+        if (shotEndsAtMillis == 0L) {
+            val remaining = if (shotPausedRemainingMillis > 0L) {
+                shotPausedRemainingMillis
+            } else {
+                shotLimitSeconds * 1000L
+            }
+            shotEndsAtMillis = System.currentTimeMillis() + remaining
+            shotPausedRemainingMillis = 0L
+        }
+        while (running && timedMode) {
+            val remaining = shotEndsAtMillis - System.currentTimeMillis()
+            if (remaining <= 0L) {
+                misses += 1
+                shotEndsAtMillis = System.currentTimeMillis() + shotLimitSeconds * 1000L
+                shotRemainingMillis = shotLimitSeconds * 1000L
+            } else {
+                shotRemainingMillis = remaining
+            }
+            delay(100)
         }
     }
     LaunchedEffect(running, startedAtMillis) {
@@ -288,6 +343,10 @@ fun LiveSessionScreen(store: Store) {
                         },
                     ) { Text("Połącz tarczę") }
                     OutlinedButton(onClick = { bleTarget.disconnect() }) { Text("Rozłącz") }
+                    OutlinedButton(
+                        enabled = bleState == BleState.CONNECTED,
+                        onClick = { bleTarget.sendTestHit() },
+                    ) { Text("Test (1)") }
                 }
                 Text(
                     "Trafienia z tarczy doliczają się same.",
@@ -302,6 +361,51 @@ fun LiveSessionScreen(store: Store) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text("Tryb czasowy", fontWeight = FontWeight.Bold)
+                    Switch(
+                        checked = timedMode,
+                        onCheckedChange = { enabled ->
+                            timedMode = enabled
+                            shotEndsAtMillis = 0L
+                            shotPausedRemainingMillis = 0L
+                            shotRemainingMillis = if (enabled) {
+                                shotLimitSeconds * 1000L
+                            } else {
+                                0L
+                            }
+                        },
+                    )
+                }
+                if (timedMode) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(10, 20, 30, 60).forEach { seconds ->
+                            FilterChip(
+                                selected = shotLimitSeconds == seconds,
+                                onClick = {
+                                    shotLimitSeconds = seconds
+                                    shotEndsAtMillis = 0L
+                                    shotPausedRemainingMillis = 0L
+                                    shotRemainingMillis = seconds * 1000L
+                                },
+                                label = { Text("$seconds s") },
+                            )
+                        }
+                    }
+                    Text(
+                        "Strzał: %.1f s".format(shotRemainingMillis / 1000.0),
+                        style = MaterialTheme.typography.displayMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        "Brak trafienia w czasie liczy się jako pudło.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
                 Text(
                     "$hits",
                     style = MaterialTheme.typography.displayLarge,
@@ -323,6 +427,11 @@ fun LiveSessionScreen(store: Store) {
                         onClick = {
                             startTimerIfNeeded()
                             hits += 1
+                            if (timedMode) {
+                                shotEndsAtMillis =
+                                    System.currentTimeMillis() + shotLimitSeconds * 1000L
+                                shotPausedRemainingMillis = 0L
+                            }
                         },
                     ) { Text("Trafienie", style = MaterialTheme.typography.titleLarge) }
                     OutlinedButton(
@@ -332,6 +441,11 @@ fun LiveSessionScreen(store: Store) {
                         onClick = {
                             startTimerIfNeeded()
                             misses += 1
+                            if (timedMode) {
+                                shotEndsAtMillis =
+                                    System.currentTimeMillis() + shotLimitSeconds * 1000L
+                                shotPausedRemainingMillis = 0L
+                            }
                         },
                     ) { Text("Pudło", style = MaterialTheme.typography.titleLarge) }
                 }
@@ -358,6 +472,13 @@ fun LiveSessionScreen(store: Store) {
                             elapsedMillis = 0L
                             startedAtMillis = 0L
                             running = false
+                            shotEndsAtMillis = 0L
+                            shotPausedRemainingMillis = 0L
+                            shotRemainingMillis = if (timedMode) {
+                                shotLimitSeconds * 1000L
+                            } else {
+                                0L
+                            }
                             savedMessage = ""
                         },
                     ) { Text("Reset") }
@@ -409,6 +530,13 @@ fun LiveSessionScreen(store: Store) {
                             misses = 0
                             elapsedMillis = 0L
                             startedAtMillis = 0L
+                            shotEndsAtMillis = 0L
+                            shotPausedRemainingMillis = 0L
+                            shotRemainingMillis = if (timedMode) {
+                                shotLimitSeconds * 1000L
+                            } else {
+                                0L
+                            }
                         }
                     },
                 ) { Text("Zakończ i zapisz sesję") }

@@ -68,7 +68,7 @@ object Overpass {
         connection.connectTimeout = 15000
         connection.readTimeout = 35000
         connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
-        connection.setRequestProperty("User-Agent", "Wiatrowka/0.3.1 (aplikacja Patryka)")
+        connection.setRequestProperty("User-Agent", "Wiatrowka/0.3.3 (aplikacja Patryka)")
         connection.doOutput = true
         connection.outputStream.use { stream ->
             stream.write(body.toByteArray(Charsets.UTF_8))
