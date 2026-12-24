@@ -18,7 +18,7 @@ object OsmApi {
         val connection = URL(url).openConnection() as HttpURLConnection
         connection.connectTimeout = 15000
         connection.readTimeout = 45000
-        connection.setRequestProperty("User-Agent", "Wiatrowka/0.3.0 (aplikacja Patryka)")
+        connection.setRequestProperty("User-Agent", "Wiatrowka/0.3.1 (aplikacja Patryka)")
         val responseCode = connection.responseCode
         if (responseCode !in 200..299) {
             connection.errorStream?.close()

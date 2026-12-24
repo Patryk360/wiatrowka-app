@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import java.util.UUID
@@ -90,6 +91,9 @@ fun MapScreen(store: Store) {
         MapView(context).apply {
             setTileSource(TileSourceFactory.MAPNIK)
             setMultiTouchControls(true)
+            zoomController.setVisibility(
+                org.osmdroid.views.CustomZoomButtonsController.Visibility.NEVER,
+            )
             controller.setZoom(13.0)
             controller.setCenter(GeoPoint(53.3372, 15.0447))
         }
@@ -147,8 +151,9 @@ fun MapScreen(store: Store) {
             Column(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                    .padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalAlignment = Alignment.End,
             ) {
                 Button(
                     onClick = {
@@ -164,16 +169,47 @@ fun MapScreen(store: Store) {
                             )
                         }
                     },
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                        horizontal = 12.dp,
+                        vertical = 6.dp,
+                    ),
                 ) {
-                    Text("Moja lokalizacja")
+                    Text("Lokalizacja", fontSize = 13.sp)
                 }
                 Button(
                     onClick = {
                         val center = mapView.mapCenter
                         pendingPoint = Pair(center.latitude, center.longitude)
                     },
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                        horizontal = 12.dp,
+                        vertical = 6.dp,
+                    ),
                 ) {
-                    Text("Dodaj miejsce tutaj")
+                    Text("Dodaj tutaj", fontSize = 13.sp)
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                androidx.compose.material3.FilledIconButton(
+                    onClick = { mapView.controller.zoomIn() },
+                ) {
+                    androidx.compose.material3.Icon(
+                        imageVector = androidx.compose.material.icons.Icons.Filled.Add,
+                        contentDescription = "Przybliż",
+                    )
+                }
+                androidx.compose.material3.FilledIconButton(
+                    onClick = { mapView.controller.zoomOut() },
+                ) {
+                    androidx.compose.material3.Icon(
+                        imageVector = androidx.compose.material.icons.Icons.Filled.Remove,
+                        contentDescription = "Oddal",
+                    )
                 }
             }
         }

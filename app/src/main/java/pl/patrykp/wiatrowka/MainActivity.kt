@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.sp
 import pl.patrykp.wiatrowka.ballistics.BallisticsScreen
 import pl.patrykp.wiatrowka.data.Store
 import pl.patrykp.wiatrowka.equipment.EquipmentScreen
@@ -88,7 +89,14 @@ private fun AppContent(store: Store) {
                         icon = {
                             Icon(imageVector = tab.icon, contentDescription = tab.label)
                         },
-                        label = { Text(tab.label) },
+                        label = {
+                            Text(
+                                text = tab.label,
+                                maxLines = 1,
+                                softWrap = false,
+                                fontSize = 10.sp,
+                            )
+                        },
                     )
                 }
             }

@@ -53,7 +53,7 @@ object WeatherApi {
                 val connection = url.openConnection() as HttpURLConnection
                 connection.connectTimeout = 10000
                 connection.readTimeout = 10000
-                connection.setRequestProperty("User-Agent", "Wiatrowka/0.3.0")
+                connection.setRequestProperty("User-Agent", "Wiatrowka/0.3.1")
                 val code = connection.responseCode
                 if (code !in 200..299) {
                     connection.disconnect()
