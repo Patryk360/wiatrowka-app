@@ -25,9 +25,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -201,18 +198,12 @@ fun MapScreen(store: Store) {
                 androidx.compose.material3.FilledIconButton(
                     onClick = { mapView.controller.zoomIn() },
                 ) {
-                    androidx.compose.material3.Icon(
-                        imageVector = Icons.Filled.Add,
-                        contentDescription = "Przybliż",
-                    )
+                    Text("+", fontSize = 20.sp)
                 }
                 androidx.compose.material3.FilledIconButton(
                     onClick = { mapView.controller.zoomOut() },
                 ) {
-                    androidx.compose.material3.Icon(
-                        imageVector = Icons.Filled.Remove,
-                        contentDescription = "Oddal",
-                    )
+                    Text("−", fontSize = 20.sp)
                 }
             }
         }
