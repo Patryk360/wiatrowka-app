@@ -42,8 +42,13 @@ class TargetBle:
         payload = bytearray()
         payload += struct.pack("BB", 2, 0x01) + b"\x06"
         payload += struct.pack("BB", len(name_bytes) + 1, 0x09) + name_bytes
-        payload += struct.pack("BB", len(uuid_bytes) + 1, 0x07) + uuid_bytes
-        self.ble.gap_advertise(100000, adv_data=bytes(payload))
+        response = bytearray()
+        response += struct.pack("BB", len(uuid_bytes) + 1, 0x07) + uuid_bytes
+        self.ble.gap_advertise(
+            100000,
+            adv_data=bytes(payload),
+            resp_data=bytes(response),
+        )
 
     def on_irq(self, event, data):
         if event == 1:
